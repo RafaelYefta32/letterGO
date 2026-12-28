@@ -44,7 +44,8 @@ class RegisteredUserController extends Controller
         if ($request->hasFile('file_input')) {
             $file = $request->file('file_input');
             $newFileName = $validateData['nik'] . '.' . $file->getClientOriginalExtension();
-            $file->storeAs('profilePicture', $newFileName, 'public');
+            $diskName = config('filesystems.default') === 's3' ? 's3' : 'public';
+            $file->storeAs('profilePicture', $newFileName, $diskName);
             $user['image'] = $newFileName;
         } else {
             $user['image'] = 'defaultpp.jpg';

@@ -9,6 +9,10 @@ use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 
+Route::get('/storage/profilePicture/{filename}', [UserController::class, 'profilePicture'])
+    ->where('filename', '[A-Za-z0-9._-]+')
+    ->name('profile-picture');
+
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

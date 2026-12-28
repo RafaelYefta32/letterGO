@@ -239,14 +239,15 @@ class LetterController extends Controller
         ])->validate();
 
         $file = $validateData['file_input'];
-        $fileName = $validateData['title'] . '.' . $file->getClientOriginalExtension(); 
+        $fileName = $validateData['title'] . '.' . $file->getClientOriginalExtension();
+        $diskName = config('filesystems.default');
+        $disk = Storage::disk($diskName);
 
         // Check if the file already exists
-        $filePath = storage_path('app/private/fileLetter') . '/' . $fileName;
-        if (file_exists($filePath)) {
-            unlink($filePath); // Delete the old file
+        if ($disk->exists('fileLetter/' . $fileName)) {
+            $disk->delete('fileLetter/' . $fileName);
         }
-        $file->storeAs('fileLetter', $fileName);
+        $file->storeAs('fileLetter', $fileName, $diskName);
 
         $pengajuan['file_surat'] = $fileName;
         $pengajuan['status'] = 'Selesai';
@@ -263,16 +264,15 @@ class LetterController extends Controller
     }
 
     public function downloadLetter($fileSurat){
-        $fileName = $fileSurat;
-        $filePath = Storage::disk('local')->path('fileLetter/' . $fileName);
-        if (file_exists($filePath)) {
-            $content = file_get_contents($filePath);
-            return response($content)->withHeaders([
-                'Content-Type' => mime_content_type($filePath),
-            ]);
-        } else {
-            return redirect()->back()->with('error', 'File tidak ditemukan');
+        $fileName = basename($fileSurat);
+        $disk = Storage::disk(config('filesystems.default'));
+        $path = 'fileLetter/' . $fileName;
+
+        if ($disk->exists($path)) {
+            return $disk->response($path);
         }
+
+        return redirect()->back()->with('error', 'File tidak ditemukan');
     }
 
     /**

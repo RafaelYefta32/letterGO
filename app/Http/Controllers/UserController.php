@@ -114,7 +114,8 @@ class UserController extends Controller
             if ($request->hasFile('file_input')) {
                 $file = $request->file('file_input');
                 $newFileName = $validateData['nik'] . '.' . $file->getClientOriginalExtension();
-                $file->storeAs('profilePicture', $newFileName, 'public');
+                $diskName = config('filesystems.default') === 's3' ? 's3' : 'public';
+                $file->storeAs('profilePicture', $newFileName, $diskName);
                 $user['image'] = $newFileName;
             } else {
                 $user['image'] = 'defaultpp.jpg';
@@ -144,7 +145,8 @@ class UserController extends Controller
             if ($request->hasFile('file_input')) {
                 $file = $request->file('file_input');
                 $newFileName = $validateData['nik'] . '.' . $file->getClientOriginalExtension();
-                $file->storeAs('profilePicture', $newFileName, 'public');
+                $diskName = config('filesystems.default') === 's3' ? 's3' : 'public';
+                $file->storeAs('profilePicture', $newFileName, $diskName);
                 $user['image'] = $newFileName;
             } else {
                 $user['image'] = 'defaultpp.jpg';
@@ -216,10 +218,11 @@ class UserController extends Controller
         if ($request->hasFile('file_input')) {
             $file = $request->file('file_input');
             $newFileName = $validateData['nik'] . '.' . $file->getClientOriginalExtension();
-            $file->storeAs('profilePicture', $newFileName, 'public');
+            $diskName = config('filesystems.default') === 's3' ? 's3' : 'public';
+            $file->storeAs('profilePicture', $newFileName, $diskName);
             $user['image'] = $newFileName;
         } else {
-            $user['image'] = 'defaultpp.jpg';
+            $user['image'] = $user->image ?: 'defaultpp.jpg';
         }
 
         $user->save();
@@ -235,5 +238,28 @@ class UserController extends Controller
     public function destroy(User $user)
     {
         //
+    }
+
+    public function profilePicture(string $filename)
+    {
+        $fileName = basename($filename);
+        $diskName = config('filesystems.default') === 's3' ? 's3' : 'public';
+        $disk = Storage::disk($diskName);
+        $path = 'profilePicture/' . $fileName;
+
+        if ($disk->exists($path)) {
+            return $disk->response($path, $fileName, [
+                'Cache-Control' => 'public, max-age=86400',
+            ]);
+        }
+
+        $fallbackPath = public_path('img/defaultpp.jpg');
+        if (file_exists($fallbackPath)) {
+            return response()->file($fallbackPath, [
+                'Cache-Control' => 'public, max-age=86400',
+            ]);
+        }
+
+        abort(404);
     }
 }
