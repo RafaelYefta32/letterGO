@@ -19,7 +19,7 @@ class UserController extends Controller
      */
     public function indexAdmin()
     {
-        $submit = User::query();
+        $submit = User::with(['role', 'jurusan']);
         if (request()->has('search')) {
             $search = request('search');
             $submit = $submit->where(function ($query) use ($search) {
@@ -243,6 +243,16 @@ class UserController extends Controller
     public function profilePicture(string $filename)
     {
         $fileName = basename($filename);
+
+        if ($fileName === 'defaultpp.jpg') {
+            $fallbackPath = public_path('img/defaultpp.jpg');
+            if (file_exists($fallbackPath)) {
+                return response()->file($fallbackPath, [
+                    'Cache-Control' => 'public, max-age=86400',
+                ]);
+            }
+        }
+
         $diskName = config('filesystems.default') === 's3' ? 's3' : 'public';
         $disk = Storage::disk($diskName);
         $path = 'profilePicture/' . $fileName;

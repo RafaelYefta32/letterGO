@@ -15,7 +15,7 @@ class MataKuliahController extends Controller
      */
     public function index()
     {
-        $courses = MataKuliah::query();
+        $courses = MataKuliah::with('jurusan');
 
         if (request()->has('search')) {
             $search = request('search');

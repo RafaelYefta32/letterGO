@@ -64,21 +64,17 @@
                     @endphp
                     @if (Auth::user()->role->nama != 'Admin')
                         @php
-
+                            $notif = collect();
                             if (Auth::user()->role->nama == 'Kepala Program Studi') {
-                                $jml = Pengajuan::with([
-                                    'mahasiswa' => function ($query) {
+                                $jml = Pengajuan::whereHas('mahasiswa', function ($query) {
                                         $query->where('id_jurusan', Auth::user()->id_jurusan);
-                                    },
-                                ])
+                                    })
                                     ->where('status', 'Menunggu Persetujuan')
                                     ->count();
                             } elseif (Auth::user()->role->nama == 'Manager Operasional') {
-                                $jml = Pengajuan::with([
-                                    'mahasiswa' => function ($query) {
+                                $jml = Pengajuan::whereHas('mahasiswa', function ($query) {
                                         $query->where('id_jurusan', Auth::user()->id_jurusan);
-                                    },
-                                ])
+                                    })
                                     ->where('status', 'Disetujui')
                                     ->count();
                             } else {
@@ -110,25 +106,22 @@
                                 Notifications
                             </div>
                             @php
-
                                 if (Auth::user()->role->nama == 'Kepala Program Studi') {
-                                    $notif = Pengajuan::with([
-                                        'mahasiswa' => function ($query) {
+                                    $notif = Pengajuan::with('mahasiswa')
+                                        ->whereHas('mahasiswa', function ($query) {
                                             $query->where('id_jurusan', Auth::user()->id_jurusan);
-                                        },
-                                    ])
+                                        })
                                         ->where('status', 'Menunggu Persetujuan')
-                                        ->latest('updated_at')
+                                        ->latest('tanggal_pengajuan')
                                         ->take(5)
                                         ->get();
                                 } elseif (Auth::user()->role->nama == 'Manager Operasional') {
-                                    $notif = Pengajuan::with([
-                                        'mahasiswa' => function ($query) {
+                                    $notif = Pengajuan::with('mahasiswa')
+                                        ->whereHas('mahasiswa', function ($query) {
                                             $query->where('id_jurusan', Auth::user()->id_jurusan);
-                                        },
-                                    ])
+                                        })
                                         ->where('status', 'Disetujui')
-                                        ->latest('updated_at')
+                                        ->latest('tanggal_persetujuan')
                                         ->take(5)
                                         ->get();
                                 }

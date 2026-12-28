@@ -116,10 +116,10 @@
                         Notifications
                     </div>
                     @php
-
-                        $notif = Pengajuan::where('nrp', Auth::user()->nik)
+                        $notif = Pengajuan::with(['mo', 'kaprodi'])
+                            ->where('nrp', Auth::user()->nik)
                             ->where('status', '!=', 'Menunggu Persetujuan')
-                            ->latest('updated_at')
+                            ->latest('id')
                             ->take(5)
                             ->get();
                     @endphp

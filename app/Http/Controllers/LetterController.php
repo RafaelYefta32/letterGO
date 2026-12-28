@@ -46,15 +46,18 @@ class LetterController extends Controller
                 }
             }
     
+            $submits = $submit->where('nrp', Auth::user()->nik)->paginate(5);
+            $ids = $submits->pluck('id');
+
             return view('mahasiswa.history')
-                ->with('submits', $submit->where('nrp', Auth::user()->nik)->paginate(5))
-                ->with('suratKL', SuratKL::all())
-                ->with('suratMA', SuratMA::all())
-                ->with('suratTMK', SuratTMK::all())
-                ->with('laporanHS', LaporanHS::all());
+                ->with('submits', $submits)
+                ->with('suratKL', $ids->isEmpty() ? collect() : SuratKL::whereIn('id_pengajuan', $ids)->get())
+                ->with('suratMA', $ids->isEmpty() ? collect() : SuratMA::whereIn('id_pengajuan', $ids)->get())
+                ->with('suratTMK', $ids->isEmpty() ? collect() : SuratTMK::whereIn('id_pengajuan', $ids)->get())
+                ->with('laporanHS', $ids->isEmpty() ? collect() : LaporanHS::whereIn('id_pengajuan', $ids)->get());
         } else if (Auth::user()->role->nama == 'Kepala Program Studi'){
 
-            $submit = Pengajuan::query();
+            $submit = Pengajuan::with('mahasiswa');
             if (request()->has('search')) {
                 $search = request('search');
                 $submit = $submit->where(function ($query) use ($search) {
@@ -70,17 +73,20 @@ class LetterController extends Controller
                 }
             }
 
+            $submissions = $submit->whereHas('mahasiswa', function ($query) {
+                $query->where('id_jurusan', Auth::user()->id_jurusan);
+            })->paginate(5);
+            $ids = $submissions->pluck('id');
+
             return view('kaprodi.pengajuan')
-                ->with('submissions', $submit->whereHas('mahasiswa', function ($query) {
-                    $query->where('id_jurusan', Auth::user()->id_jurusan);
-                })->paginate(5))
-                ->with('suratKL', SuratKL::all())
-                ->with('suratMA', SuratMA::all())
-                ->with('suratTMK', SuratTMK::all())
-                ->with('laporanHS', LaporanHS::all());
+                ->with('submissions', $submissions)
+                ->with('suratKL', $ids->isEmpty() ? collect() : SuratKL::whereIn('id_pengajuan', $ids)->get())
+                ->with('suratMA', $ids->isEmpty() ? collect() : SuratMA::whereIn('id_pengajuan', $ids)->get())
+                ->with('suratTMK', $ids->isEmpty() ? collect() : SuratTMK::whereIn('id_pengajuan', $ids)->get())
+                ->with('laporanHS', $ids->isEmpty() ? collect() : LaporanHS::whereIn('id_pengajuan', $ids)->get());
         } else if (Auth::user()->role->nama == 'Manager Operasional'){
             // dd(request()->search);
-            $submit = Pengajuan::query();
+            $submit = Pengajuan::with('mahasiswa');
             if (request()->has('search')) {
                 $search = request('search');
                 $submit = $submit->where(function ($query) use ($search) {
@@ -95,24 +101,30 @@ class LetterController extends Controller
                     });
                 }
 
+                $submissions = $submit->whereHas('mahasiswa', function ($query) {
+                    $query->where('id_jurusan', Auth::user()->id_jurusan);
+                })->paginate(5);
+                $ids = $submissions->pluck('id');
+
                 return view('mo.letter')
-                ->with('submissions', $submit->whereHas('mahasiswa', function ($query) {
-                        $query->where('id_jurusan', Auth::user()->id_jurusan);
-                    })->paginate(5))
-                ->with('suratKL', SuratKL::all())
-                ->with('suratMA', SuratMA::all())
-                ->with('suratTMK', SuratTMK::all())
-                ->with('laporanHS', LaporanHS::all());
-                
+                    ->with('submissions', $submissions)
+                    ->with('suratKL', $ids->isEmpty() ? collect() : SuratKL::whereIn('id_pengajuan', $ids)->get())
+                    ->with('suratMA', $ids->isEmpty() ? collect() : SuratMA::whereIn('id_pengajuan', $ids)->get())
+                    ->with('suratTMK', $ids->isEmpty() ? collect() : SuratTMK::whereIn('id_pengajuan', $ids)->get())
+                    ->with('laporanHS', $ids->isEmpty() ? collect() : LaporanHS::whereIn('id_pengajuan', $ids)->get());
+
             } else {
+                $submissions = $submit->whereHas('mahasiswa', function ($query) {
+                    $query->where('id_jurusan', Auth::user()->id_jurusan);
+                })->where('status', 'Disetujui')->paginate(5);
+                $ids = $submissions->pluck('id');
+
                 return view('mo.letter')
-                ->with('submissions', $submit->whereHas('mahasiswa', function ($query) {
-                        $query->where('id_jurusan', Auth::user()->id_jurusan);
-                    })->Where('status', 'Disetujui')->paginate(5))
-                ->with('suratKL', SuratKL::all())
-                ->with('suratMA', SuratMA::all())
-                ->with('suratTMK', SuratTMK::all())
-                ->with('laporanHS', LaporanHS::all());
+                    ->with('submissions', $submissions)
+                    ->with('suratKL', $ids->isEmpty() ? collect() : SuratKL::whereIn('id_pengajuan', $ids)->get())
+                    ->with('suratMA', $ids->isEmpty() ? collect() : SuratMA::whereIn('id_pengajuan', $ids)->get())
+                    ->with('suratTMK', $ids->isEmpty() ? collect() : SuratTMK::whereIn('id_pengajuan', $ids)->get())
+                    ->with('laporanHS', $ids->isEmpty() ? collect() : LaporanHS::whereIn('id_pengajuan', $ids)->get());
             }
 
         } 
