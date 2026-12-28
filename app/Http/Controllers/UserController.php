@@ -23,25 +23,23 @@ class UserController extends Controller
         if (request()->has('search')) {
             $search = request('search');
             $submit = $submit->where(function ($query) use ($search) {
-                $query->where('nama', 'like', '%' . $search . '%')
-                      ->orWhere('nik', 'like', '%' . $search . '%')
+                $query->whereLike('nama', '%' . $search . '%')
+                      ->orWhereLike('nik', '%' . $search . '%')
                       ->orWhereHas('jurusan', function ($query) use ($search) {
-                          $query->where('nama', 'like', '%' . $search . '%');
+                          $query->whereLike('nama', '%' . $search . '%');
                       });
             });
         } else if (request()->has('status')){
             $search = request('status');
             if ($search != "All"){
                 $submit = $submit->where(function ($query) use ($search) {
-                    $query->where('status', 'like', '%' . $search . '%');
+                    $query->whereLike('status', '%' . $search . '%');
                 });
             }
         } else if (request()->has('role')){
             $search = request('role');
             if ($search != "All"){
-                $submit = $submit->where(function ($query) use ($search) {
-                    $query->where('id_role', 'like', '%' . $search . '%');
-                });
+                $submit = $submit->where('id_role', $search);
             }
         }
 
@@ -56,14 +54,14 @@ class UserController extends Controller
         if (request()->has('search')) {
             $search = request('search');
             $submit = $submit->where(function ($query) use ($search) {
-                $query->where('nama', 'like', '%' . $search . '%')
-                      ->orWhere('email', 'like', '%' . $search . '%');
+                $query->whereLike('nama', '%' . $search . '%')
+                      ->orWhereLike('email', '%' . $search . '%');
             });
         } else if (request()->has('status')){
             $search = request('status');
             if ($search != "All"){
                 $submit = $submit->where(function ($query) use ($search) {
-                    $query->where('status', 'like', '%' . $search . '%');
+                    $query->whereLike('status', '%' . $search . '%');
                 });
             }
         }

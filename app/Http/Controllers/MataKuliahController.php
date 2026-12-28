@@ -20,8 +20,8 @@ class MataKuliahController extends Controller
         if (request()->has('search')) {
             $search = request('search');
             $courses = $courses->where(function ($query) use ($search) {
-                $query->where('kode', 'like', '%' . $search . '%')
-                        ->orWhere('nama', 'like', '%' . $search . '%');
+                $query->whereLike('kode', '%' . $search . '%')
+                        ->orWhereLike('nama', '%' . $search . '%');
             });
         }
 
@@ -29,9 +29,7 @@ class MataKuliahController extends Controller
             if(request()->has('jurusan')){
                 $search = request('jurusan');
                 if($search != 'All'){
-                    $courses = $courses->where(function ($query) use ($search) {
-                               $query->where('id_jurusan', 'like', '%' . $search . '%');
-                    });
+                    $courses = $courses->where('id_jurusan', $search);
                 }
             }
 
@@ -68,7 +66,7 @@ class MataKuliahController extends Controller
                 'kode' => 'required|string|max:12|unique:mata_kuliah,kode',
                 'nama' => 'required|string|max:100|unique:mata_kuliah,nama',
                 'sks' => 'required|int|min:1',
-                'id_jurusan' => 'required|int|min:1',
+                'id_jurusan' => 'required|string|max:10',
             ])->validate();
     
             $mata_kuliah = new MataKuliah($validateData);

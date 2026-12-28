@@ -40,7 +40,7 @@ class AuthenticatedSessionController extends Controller
         } else {
             return redirect('/');
         }
-    } 
+    }
 
     /**
      * Destroy an authenticated session.

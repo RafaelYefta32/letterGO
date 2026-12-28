@@ -32,6 +32,7 @@ class User extends Authenticatable
     ];
 
     protected $primaryKey = 'nik';
+    protected $keyType = 'string';
     public $incrementing = false;
 
     /**

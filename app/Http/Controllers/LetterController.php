@@ -34,14 +34,14 @@ class LetterController extends Controller
             if (request()->has('search')) {
                 $search = request('search');
                 $submit = $submit->where(function ($query) use ($search) {
-                    $query->where('jenis_surat', 'like', '%' . $search . '%')
-                          ->orWhere('status', 'like', '%' . $search . '%');
+                    $query->whereLike('jenis_surat', '%' . $search . '%')
+                          ->orWhereLike('status', '%' . $search . '%');
                 });
             } else if (request()->has('status')){
                 $search = request('status');
                 if($search != "All"){
                     $submit = $submit->where(function ($query) use ($search) {
-                        $query->where('status', 'like', '%' . $search . '%');
+                        $query->whereLike('status', '%' . $search . '%');
                     });
                 }
             }
@@ -58,14 +58,14 @@ class LetterController extends Controller
             if (request()->has('search')) {
                 $search = request('search');
                 $submit = $submit->where(function ($query) use ($search) {
-                    $query->where('jenis_surat', 'like', '%' . $search . '%')
-                          ->orWhere('nrp', 'like', '%' . $search . '%');
+                    $query->whereLike('jenis_surat', '%' . $search . '%')
+                          ->orWhereLike('nrp', '%' . $search . '%');
                 });
             } else if (request()->has('status')){
                 $search = request('status');
                 if($search != "All"){
                     $submit = $submit->where(function ($query) use ($search) {
-                        $query->where('status', 'like', '%' . $search . '%');
+                        $query->whereLike('status', '%' . $search . '%');
                     });
                 }
             }
@@ -84,14 +84,14 @@ class LetterController extends Controller
             if (request()->has('search')) {
                 $search = request('search');
                 $submit = $submit->where(function ($query) use ($search) {
-                    $query->where('jenis_surat', 'like', '%' . $search . '%')
-                          ->orWhere('nrp', 'like', '%' . $search . '%');
+                    $query->whereLike('jenis_surat', '%' . $search . '%')
+                          ->orWhereLike('nrp', '%' . $search . '%');
                 });
             } else if (request()->has('status')){
                 $search = request('status');
                 if($search != "All"){
                     $submit = $submit->where(function ($query) use ($search) {
-                        $query->where('status', 'like', '%' . $search . '%');
+                        $query->whereLike('status', '%' . $search . '%');
                     });
                 }
 
@@ -244,10 +244,9 @@ class LetterController extends Controller
         // Check if the file already exists
         $filePath = storage_path('app/private/fileLetter') . '/' . $fileName;
         if (file_exists($filePath)) {
-            unlink($filePath); // Delete the old image
-        } else {
-            $file->storeAs('fileLetter', $fileName);
+            unlink($filePath); // Delete the old file
         }
+        $file->storeAs('fileLetter', $fileName);
 
         $pengajuan['file_surat'] = $fileName;
         $pengajuan['status'] = 'Selesai';
@@ -266,9 +265,8 @@ class LetterController extends Controller
     public function downloadLetter($fileSurat){
         $fileName = $fileSurat;
         $filePath = Storage::disk('local')->path('fileLetter/' . $fileName);
-        $content = file_get_contents($filePath);
-
         if (file_exists($filePath)) {
+            $content = file_get_contents($filePath);
             return response($content)->withHeaders([
                 'Content-Type' => mime_content_type($filePath),
             ]);

@@ -18,8 +18,8 @@ class JurusanController extends Controller
         if (request()->has('search')) {
             $search = request('search');
             $submit = $submit->where(function ($query) use ($search) {
-                $query->where('kode', 'like', '%' . $search . '%')
-                      ->orWhere('nama', 'like', '%' . $search . '%');
+                $query->whereLike('kode', '%' . $search . '%')
+                      ->orWhereLike('nama', '%' . $search . '%');
             });
         }
 
